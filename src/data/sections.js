@@ -14,36 +14,20 @@
 // DO POTWIERDZENIA z ośrodkiem: listy kafelków przepisane z projektów graficznych.
 
 // --- Strona główna: dwie połowy ---
+// Kolejność połówek = kolejność na telefonie (najpierw szkoła podstawowa) i od lewej na komputerze.
+// social - adresy profili szkoły (Facebook, YouTube, TikTok) pokazywane jako ikonki pod kafelkami
+//          i na podstronie aktualności szkoły. Pusty adres = ikonka bez linku (do uzupełnienia).
 export const home = {
   slogan: 'Miejsce, w którym rozwijamy potencjał',
   halves: [
     {
-      // Strona WP "szkola-branzowa" (jeśli istnieje) = link w tytule połowy
-      slug: 'szkola-branzowa',
-      theme: 'warm',
-      eyebrow: 'Szkoła branżowa I stopnia',
-      title: 'Szkoła zawodowa',
-      lead: ['Praktyczne umiejętności', 'lepszy start w przyszłość'],
-      tiles: [
-        { slug: 'kucharz', label: 'Kucharz', icon: 'ChefHat', color: 'brown' },
-        { slug: 'stolarz', label: 'Stolarz', icon: 'Hammer', color: 'brown' },
-        { slug: 'aktualnosci', href: '/aktualnosci/', label: 'Aktualności', icon: 'Newspaper', color: 'brown' },
-        {
-          slug: 'nasze-dzialania',
-          href: '/dzialania-wychowawczo-terapeutyczne/',
-          label: 'Nasze działania',
-          icon: 'Users',
-          color: 'brown',
-        },
-      ],
-    },
-    {
       // Strona WP "szkola-podstawowa" (jeśli istnieje) = link w tytule połowy
       slug: 'szkola-podstawowa',
       theme: 'green',
-      eyebrow: 'Szkoła podstawowa',
-      title: 'Klasy VI–VIII',
+      eyebrow: 'Klasy VI–VIII',
+      title: 'Szkoła podstawowa',
       lead: ['Nauka', 'Rozwój', 'Pasje', 'Wsparcie'],
+      social: { facebook: '', youtube: '', tiktok: '' },
       tiles: [
         { slug: 'nasz-dom', label: 'Nasz dom', icon: 'House', color: 'green' },
         {
@@ -74,6 +58,34 @@ export const home = {
           icon: 'PartyPopper',
           color: 'green',
         },
+        {
+          slug: 'aktualnosci-szkola-podstawowa',
+          href: '/aktualnosci-szkola-podstawowa/',
+          label: 'Aktualności',
+          icon: 'Newspaper',
+          color: 'green',
+        },
+      ],
+    },
+    {
+      // Strona WP "szkola-branzowa" (jeśli istnieje) = link w tytule połowy
+      slug: 'szkola-branzowa',
+      theme: 'warm',
+      eyebrow: 'Szkoła branżowa I stopnia',
+      title: 'Szkoła zawodowa',
+      lead: ['Praktyczne umiejętności', 'lepszy start w przyszłość'],
+      social: { facebook: '', youtube: '', tiktok: '' },
+      tiles: [
+        { slug: 'kucharz', label: 'Kucharz', icon: 'ChefHat', color: 'brown' },
+        { slug: 'stolarz', label: 'Stolarz', icon: 'Hammer', color: 'brown' },
+        {
+          slug: 'aktualnosci-szkola-branzowa',
+          href: '/aktualnosci-szkola-branzowa/',
+          label: 'Aktualności',
+          icon: 'Newspaper',
+          color: 'brown',
+        },
+        { slug: 'nasze-dzialania', href: '/nasze-dzialania/', label: 'Nasze działania', icon: 'Users', color: 'brown' },
       ],
     },
   ],

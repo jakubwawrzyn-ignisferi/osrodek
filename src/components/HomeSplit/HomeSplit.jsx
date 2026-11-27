@@ -1,11 +1,12 @@
 // src/components/HomeSplit/HomeSplit.jsx
-// Strona główna: dwie połowy (szkoła branżowa w ciepłych brązach, szkoła podstawowa w zieleni)
-// z kafelkami-linkami, a pośrodku logo z hasłem.
+// Strona główna: dwie połowy (szkoła podstawowa w zieleni, szkoła zawodowa w ciepłych brązach)
+// z kafelkami-linkami i ikonkami mediów społecznościowych, a pośrodku logo z hasłem.
 // Tło połówek to sam gradient (bez zdjęć).
 // halves: dane z src/data/sections.js uzupełnione o `href` (link w tytule, gdy szkoła ma swoją
 // stronę w WP) i kafelki z adresami i zdjęciami.
 import React from 'react';
 import TileRow from '../TileRow/TileRow.jsx';
+import SocialLinks from '../SocialLinks/SocialLinks.jsx';
 import styles from './HomeSplit.module.css';
 
 function Half({ half }) {
@@ -35,6 +36,8 @@ function Half({ half }) {
           </li>
         ))}
       </ul>
+
+      <SocialLinks links={half.social} name={half.title} className={styles.social} />
     </section>
   );
 }
@@ -44,7 +47,7 @@ export default function HomeSplit({ halves = [], slogan }) {
 
   return (
     <div className={styles.split}>
-      <h1 className="sr-only">Salezjański Dom Młodzieżowy w Różanymstoku</h1>
+      <h1 className="sr-only">Młodzieżowy Ośrodek Socjoterapii w Różanymstoku</h1>
       <Half half={left} />
 
       <div className={styles.center}>

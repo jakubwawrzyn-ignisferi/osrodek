@@ -1,0 +1,43 @@
+.list {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--social);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s;
+}
+
+a.icon:hover,
+a.icon:focus-visible {
+  transform: translateY(-2px);
+}
+
+.facebook {
+  --social: #1877f2;
+}
+
+.youtube {
+  --social: #e00000;
+}
+
+.tiktok {
+  --social: #111;
+}
+
+/* Profil jeszcze bez adresu */
+.soon {
+  opacity: 0.45;
+  cursor: default;
+}

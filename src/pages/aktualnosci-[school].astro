@@ -1,0 +1,59 @@
+---
+// src/pages/aktualnosci-[school].astro
+// Aktualności każdej ze szkół ze strony głównej: /aktualnosci-szkola-podstawowa/ i
+// /aktualnosci-szkola-branzowa/. Na razie bez wpisów - zaproszenie na profile szkoły
+// (adresy: `social` w src/data/sections.js). Docelowo do uzupełnienia wpisami.
+import Layout from '../layouts/Layout.astro';
+import Banner from '../components/Banner/Banner.jsx';
+import SocialLinks from '../components/SocialLinks/SocialLinks.jsx';
+import { home } from '../data/sections.js';
+
+export function getStaticPaths() {
+  return home.halves.map((half) => ({ params: { school: half.slug }, props: { half } }));
+}
+
+const { half } = Astro.props;
+const facebook = half.social?.facebook;
+---
+<Layout title={`Aktualności - ${half.title}`}>
+    <Banner titleTop="Aktualności" titleBottom={half.title} />
+    <article class="content-card news-soon">
+        <a href="/" class="back">&larr; Strona główna</a>
+        <p>Już wkrótce w tym miejscu pojawią się aktualności z życia szkoły.</p>
+        {facebook ? (
+            <>
+                <p>Tymczasem zapraszamy na nasz profil na Facebooku.</p>
+                <a href={facebook} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                    Przejdź na Facebooka
+                    <span class="sr-only"> (otwiera się w nowej karcie)</span>
+                </a>
+            </>
+        ) : (
+            <p>Tymczasem zapraszamy do śledzenia nas w mediach społecznościowych.</p>
+        )}
+        <SocialLinks links={half.social} name={half.title} className="soon-social" />
+    </article>
+</Layout>
+
+<style>
+    .news-soon {
+        text-align: center;
+    }
+
+    .back {
+        display: block;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+        text-align: left;
+        color: var(--color-link);
+        text-decoration: none;
+    }
+
+    .back:hover {
+        text-decoration: underline;
+    }
+
+    .news-soon :global(.soon-social) {
+        margin-top: 2rem;
+    }
+</style>
