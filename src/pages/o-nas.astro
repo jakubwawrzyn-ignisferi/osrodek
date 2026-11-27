@@ -1,24 +1,187 @@
 ---
 // src/pages/o-nas.astro
-// Treść: strona WP "nasza-misja" (obrazek wyróżniający = zdjęcie w nagłówku).
-// Pod treścią karty placówek z src/data/content.js.
+// Treść z ulotki ośrodka: src/data/content.js (about).
+// Zdjęcie w nagłówku: obrazek wyróżniający strony WP "nasza-misja" (jej treść nie jest już używana).
 import Layout from '../layouts/Layout.astro';
 import Banner from '../components/Banner/Banner.jsx';
-import Units from '../components/Units/Units.jsx';
+import Icon from '../components/Icon/Icon.jsx';
 import { getPage } from '../lib/wordpress.js';
-import { units } from '../data/content.js';
+import { about } from '../data/content.js';
 
 const page = await getPage('nasza-misja');
-const title = page?.title || 'Nasza misja';
 ---
 <Layout title="O nas" image={page?.image}>
-    <Banner titleTop="O nas" titleBottom={title} image={page?.image} />
-    <article class="content-card">
-        {page?.contentHtml ? (
-            <div class="wp-content" set:html={page.contentHtml} />
-        ) : (
-            <p class="pending">Treść tej strony jest w przygotowaniu.</p>
-        )}
+    <Banner titleTop="O nas" titleBottom="Młodzieżowy Ośrodek Socjoterapii" image={page?.image} />
+
+    <article class="content-card about">
+        <p class="intro">{about.intro}</p>
+
+        <h2>{about.forWhomTitle}</h2>
+        <ul class="for-whom">
+            {about.forWhom.map((item) => <li>{item}</li>)}
+        </ul>
     </article>
-    <Units units={units} />
+
+    <section class="block" aria-labelledby="methods-title">
+        <h2 id="methods-title" class="big-title">{about.methodsTitle}</h2>
+        <div class="cards">
+            {about.methods.map((method, index) => (
+                <section class:list={['card', index === 0 && 'card-wide']}>
+                    <h3>
+                        <span class="card-icon"><Icon name={method.icon} size={24} /></span>
+                        {method.title}
+                    </h3>
+                    {method.lead && <p>{method.lead}</p>}
+                    {method.pillars && (
+                        <ul>
+                            {method.pillars.map((pillar) => (
+                                <li><strong>{pillar.name}</strong> - {pillar.text}</li>
+                            ))}
+                        </ul>
+                    )}
+                    {method.text.map((paragraph) => <p>{paragraph}</p>)}
+                </section>
+            ))}
+        </div>
+    </section>
+
+    <section class="block" aria-labelledby="activities-title">
+        <h2 id="activities-title" class="big-title">{about.activitiesTitle}</h2>
+        <div class="cards">
+            {about.activities.map((activity) => (
+                <section class="card card-warm">
+                    <h3>
+                        <span class="card-icon"><Icon name={activity.icon} size={24} /></span>
+                        {activity.title}
+                    </h3>
+                    {activity.text && <p>{activity.text}</p>}
+                </section>
+            ))}
+        </div>
+
+        <div class="facilities">
+            <h3>{about.facilitiesTitle}</h3>
+            <ul>
+                {about.facilities.map((item) => <li>{item}</li>)}
+            </ul>
+        </div>
+    </section>
 </Layout>
+
+<style>
+    .about h2 {
+        margin: 1.75rem 0 0.75rem;
+        font-size: 1.3rem;
+        color: var(--color-primary);
+    }
+
+    .intro {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.6;
+    }
+
+    .for-whom {
+        margin: 0;
+        padding-left: 1.25rem;
+        line-height: 1.7;
+    }
+
+    .block {
+        width: min(100% - 2rem, 72rem);
+        margin: var(--section-space) auto 0;
+    }
+
+    .big-title {
+        margin: 0 0 1.75rem;
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 800;
+        text-align: center;
+        text-transform: uppercase;
+        color: var(--color-primary);
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 1.25rem;
+    }
+
+    .card {
+        padding: 1.5rem;
+        border-top: 4px solid var(--c-green);
+        border-radius: var(--radius-md);
+        background-color: var(--color-bg);
+        box-shadow: var(--shadow-card);
+        line-height: 1.6;
+    }
+
+    .card-wide {
+        grid-column: 1 / -1;
+    }
+
+    .card-warm {
+        border-top-color: var(--c-brown);
+    }
+
+    .card h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0 0 0.75rem;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .card p,
+    .card ul {
+        margin: 0.6rem 0 0;
+    }
+
+    .card ul {
+        padding-left: 1.25rem;
+    }
+
+    .card li + li {
+        margin-top: 0.4rem;
+    }
+
+    .card-icon {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: var(--radius-sm, 8px);
+        background-color: var(--c-green);
+        color: #fff;
+    }
+
+    .card-warm .card-icon {
+        background-color: var(--c-brown);
+    }
+
+    .facilities {
+        max-width: var(--reading-width);
+        margin: 2rem auto 0;
+        padding: 1.5rem 2rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-bg);
+    }
+
+    .facilities h3 {
+        margin: 0 0 0.6rem;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        color: var(--color-primary);
+    }
+
+    .facilities ul {
+        margin: 0;
+        padding-left: 1.25rem;
+        line-height: 1.7;
+    }
+</style>
