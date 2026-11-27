@@ -20,6 +20,8 @@ Options -Indexes
   RedirectMatch 301 ^/gallery/?$ /galeria/
   RedirectMatch 301 ^/news/?$ /aktualnosci/
   RedirectMatch 301 ^/news/(.+)$ /aktualnosci/$1
+  # Zakładka "System pracy" usunięta - opis systemu prewencyjnego przechodzi do "O nas"
+  RedirectMatch 301 ^/system-pracy/?$ /o-nas/
 
   # Pliki instalacyjne WordPressa zdradzają jego wersję - udajemy, że ich nie ma.
   RedirectMatch 404 ^/cms/(readme\.html|license\.txt|wp-config-sample\.php)$

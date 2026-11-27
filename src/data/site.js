@@ -6,6 +6,8 @@
 // Stopka starej strony podaje inne (stacjonarne) numery - do potwierdzenia z ośrodkiem.
 
 export const organization = {
+  // Napis przy logo w nagłówku strony
+  brand: 'Młodzieżowy Ośrodek Socjoterapii',
   name: 'Salezjański Dom Młodzieżowy',
   patron: 'im. św. Jana Bosko w Różanymstoku',
   address: {

@@ -4,14 +4,13 @@
 // w przeglądarce tylko na małych ekranach (client:media w Layout.astro), więc na komputerze
 // nie pobiera żadnego JavaScriptu.
 import React, { useState } from 'react';
-import { FileText, GraduationCap, Menu, Phone, Settings, Users, X } from 'lucide-react';
+import { FileText, GraduationCap, Menu, Phone, Users, X } from 'lucide-react';
 import { organization } from '../../data/site.js';
 import styles from './Navbar.module.css';
 
 const menuItems = [
   { label: 'Dokumenty', href: '/dokumenty/', Icon: FileText },
   { label: 'O nas', href: '/o-nas/', Icon: Users },
-  { label: 'System pracy', href: '/system-pracy/', Icon: Settings },
   { label: 'Rekrutacja', href: '/rekrutacja/', Icon: GraduationCap },
   { label: 'Kontakt', href: '/kontakt/', Icon: Phone },
 ];
@@ -32,7 +31,7 @@ export default function Navbar({ currentPath = '/' }) {
         <a href="/" className={styles.brand}>
           <img src="/logo.svg" alt="" width="52" height="56" className={styles.logo} />
           <span className={styles.brandText}>
-            <span className={styles.brandName}>{organization.name}</span>
+            <span className={styles.brandName}>{organization.brand}</span>
             <span className={styles.brandTagline}>
               Rozwój <span aria-hidden="true">•</span> Wsparcie <span aria-hidden="true">•</span> Możliwości
             </span>
