@@ -1,0 +1,42 @@
+---
+// src/pages/nasze-dzialania/[slug].astro
+// Opis pojedynczego zajęcia dla szkoły zawodowej: treść tej samej strony WP co w szkole
+// podstawowej, ale bez zdjęć (ani w nagłówku, ani w treści).
+import Layout from '../../layouts/Layout.astro';
+import Banner from '../../components/Banner/Banner.jsx';
+import { branchActivities, branchActivityTiles } from '../../data/sections.js';
+import { getAllPages, stripImages } from '../../lib/wordpress.js';
+
+export async function getStaticPaths() {
+  const pages = await getAllPages();
+  return branchActivityTiles(pages)
+    .filter((tile) => tile.href)
+    .map((tile) => ({ params: { slug: tile.slug }, props: { label: tile.label } }));
+}
+
+const { label } = Astro.props;
+const wpPage = (await getAllPages()).get(Astro.params.slug);
+const title = wpPage?.title || label;
+const contentHtml = stripImages(wpPage?.contentHtml);
+---
+<Layout title={`${title} - szkoła zawodowa`}>
+    <Banner titleTop={title} />
+    <article class="content-card">
+        <a href={`/${branchActivities.slug}/`} class="back">&larr; {branchActivities.title}</a>
+        <div class="wp-content" set:html={contentHtml} />
+    </article>
+</Layout>
+
+<style>
+    .back {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+        color: var(--color-link);
+        text-decoration: none;
+    }
+
+    .back:hover {
+        text-decoration: underline;
+    }
+</style>

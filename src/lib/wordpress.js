@@ -88,6 +88,22 @@ function fixInternalLinks(html = '') {
   return html.replace(/href="(\/(?!cms\/)[^"#?.]*[^/"#?.])([#?][^"]*)?"/g, 'href="$1/$2"');
 }
 
+// Treść strony bez zdjęć: usuwa bloki <figure> (także zagnieżdżone galerie), pojedyncze <img>
+// i puste akapity, które po nich zostają.
+export function stripImages(html = '') {
+  const innermostFigure = /<figure\b[^>]*>(?:(?!<figure\b)[\s\S])*?<\/figure>/gi;
+  let result = html;
+  let previous;
+  do {
+    previous = result;
+    result = result.replace(innermostFigure, '');
+  } while (result !== previous);
+  return result
+    .replace(/<a\b[^>]*>\s*<img\b[^>]*>\s*<\/a>/gi, '')
+    .replace(/<img\b[^>]*>/gi, '')
+    .replace(/<p\b[^>]*>\s*<\/p>/gi, '');
+}
+
 // Zamienia surowy obiekt z WP na prosty obiekt używany przez komponenty.
 // Dzięki temu komponenty nie muszą znać struktury odpowiedzi WP.
 function normalizePost(post) {

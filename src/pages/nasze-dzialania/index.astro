@@ -1,0 +1,23 @@
+---
+// src/pages/nasze-dzialania/index.astro
+// "Nasze działania" szkoły zawodowej: te same zajęcia co w szkole podstawowej, ale bez zdjęć
+// (patrz branchActivities w src/data/sections.js).
+import Layout from '../../layouts/Layout.astro';
+import Banner from '../../components/Banner/Banner.jsx';
+import TileGrid from '../../components/TileGrid/TileGrid.jsx';
+import { sections, branchActivities, branchActivityTiles } from '../../data/sections.js';
+import { getAllPages } from '../../lib/wordpress.js';
+
+const pages = await getAllPages();
+const source = sections.find((section) => section.slug === branchActivities.sourceSection);
+const tiles = branchActivityTiles(pages);
+---
+<Layout title={`${branchActivities.title} - szkoła zawodowa`} tagline={source.tagline}>
+    <Banner
+        titleTop={branchActivities.title}
+        titleBottom="Szkoła zawodowa"
+        words={source.words}
+        note={source.note}
+    />
+    <TileGrid tiles={tiles} label={branchActivities.title} maxColumns={source.columns} />
+</Layout>

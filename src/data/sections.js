@@ -164,6 +164,29 @@ export const sections = [
   },
 ];
 
+// --- "Nasze działania" szkoły zawodowej (/nasze-dzialania/) ---
+// Na razie te same zajęcia co w "Działaniach wychowawczo-terapeutycznych" szkoły podstawowej,
+// ale BEZ zdjęć (zdjęcia są ze szkoły podstawowej). Opis zajęć pochodzi z tej samej strony WP,
+// zdjęcia są z niego wycinane. Gdy szkoła zawodowa przyśle własne zdjęcia - do przebudowy.
+export const branchActivities = {
+  slug: 'nasze-dzialania',
+  title: 'Nasze działania',
+  sourceSection: 'dzialania-wychowawczo-terapeutyczne',
+};
+
+// Kafelki /nasze-dzialania/ - bez zdjęć, link tylko gdy strona WP ma treść.
+export function branchActivityTiles(pages) {
+  const source = sections.find((section) => section.slug === branchActivities.sourceSection);
+  return source.tiles.map((tile) => ({
+    slug: tile.slug,
+    href: pages.get(tile.slug)?.contentHtml ? `/${branchActivities.slug}/${tile.slug}/` : null,
+    label: tile.label,
+    icon: tile.icon,
+    color: tile.color,
+    image: null,
+  }));
+}
+
 // Adres, pod który prowadzi kafelek, albo null, gdy nie ma dokąd prowadzić.
 // Kafelek z własną podstroną (bez gotowego `href`) jest linkiem dopiero wtedy, gdy w WP istnieje
 // strona o jego slugu - dzięki temu nie publikujemy pustych podstron "w przygotowaniu".
