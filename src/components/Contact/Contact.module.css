@@ -106,12 +106,6 @@
   color: var(--color-secondary);
 }
 
-.social {
-  margin-top: auto;
-  font-weight: 600;
-  color: var(--color-link);
-}
-
 @media (max-width: 420px) {
   .card {
     padding: 1.5rem;

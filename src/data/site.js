@@ -2,8 +2,8 @@
 // Stałe dane ośrodka używane w wielu miejscach (stopka, pasek pomocy, podstrona standardów).
 // Zmiana numeru telefonu czy adresu e-mail - tylko tutaj.
 //
-// UWAGA: numery telefonów przepisane ze strony "Kontakt" na rozanystok-salezjanie.pl.
-// Stopka starej strony podaje inne (stacjonarne) numery - do potwierdzenia z ośrodkiem.
+// Dane MOS (telefony, e-mail, adres, strona www) - z ulotki ośrodka (listopad 2026).
+// Dane MOW - ze starej strony rozanystok-salezjanie.pl.
 
 export const organization = {
   // Napis przy logo w nagłówku strony
@@ -21,8 +21,12 @@ export const units = [
   {
     short: 'MOS',
     name: 'Młodzieżowy Ośrodek Socjoterapii im. św. Józefa',
-    phones: [{ label: 'Telefon', number: '728 887 570' }],
+    phones: [
+      { label: 'Telefon', number: '(85) 712 84 08' },
+      { label: 'Telefon', number: '795 459 374' },
+    ],
     email: 'mos@rozanystok-salezjanie.pl',
+    website: 'www.rozanystok-salezjanie.pl',
     facebook:
       'https://www.facebook.com/pages/category/Education/M%C5%82odzie%C5%BCowy-O%C5%9Brodek-Socjoterapii-im-%C5%9Aw-J%C3%B3zefa-w-R%C3%B3%C5%BCanymstoku-1088196101248804/',
   },

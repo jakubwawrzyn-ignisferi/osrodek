@@ -1,9 +1,11 @@
 // src/components/HelpContacts/HelpContacts.jsx
 // Ramka "Gdzie szukać pomocy" na podstronie standardów ochrony małoletnich:
-// telefony pomocowe i kontakt do placówek.
+// telefony pomocowe i kontakt z Młodzieżowym Ośrodkiem Socjoterapii (numery z ulotki ośrodka).
 import React from 'react';
 import { helplines, units, telHref } from '../../data/site.js';
 import styles from './HelpContacts.module.css';
+
+const mos = units.find((unit) => unit.short === 'MOS');
 
 export default function HelpContacts() {
   return (
@@ -36,16 +38,22 @@ export default function HelpContacts() {
         <div>
           <h3 className={styles.subtitle}>Kontakt z ośrodkiem</h3>
           <ul className={styles.list}>
-            {units.map((unit) => (
-              <li key={unit.short}>
-                <a href={telHref(unit.phones[0].number)} className={styles.number}>
-                  {unit.phones[0].number}
+            {mos.phones.map((phone) => (
+              <li key={phone.number}>
+                <a href={telHref(phone.number)} className={styles.number}>
+                  {phone.number}
                 </a>
                 <span className={styles.label}>
-                  {unit.name} ({unit.short})
+                  {mos.name} ({mos.short})
                 </span>
               </li>
             ))}
+            <li>
+              <a href={`mailto:${mos.email}`} className={styles.number}>
+                {mos.email}
+              </a>
+              <span className={styles.label}>E-mail</span>
+            </li>
           </ul>
         </div>
       </div>
