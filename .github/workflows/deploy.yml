@@ -1,0 +1,88 @@
+# Automatyczna aktualizacja strony: budowanie Astro i wgranie dist/ na serwer przez SFTP.
+#
+# Uruchamiane:
+#  - przyciskiem "Aktualizuj stronę" w panelu WordPressa (wtyczka wordpress/mu-plugins/mos-deploy.php),
+#  - ręcznie: GitHub -> Actions -> "Aktualizuj stronę" -> Run workflow.
+#
+# Wgrywanie tylko DODAJE i NADPISUJE pliki, niczego nie usuwa - folder cms (WordPress) jest
+# bezpieczny. Stare foldery po usuniętych wpisach usuwa się ręcznie (README, "Aktualizacja strony").
+#
+# Ustawienia (GitHub -> Settings -> Secrets and variables -> Actions), opis w README:
+#   Secrets:   SFTP_HOST, SFTP_USER, SFTP_KEY, SFTP_KNOWN_HOSTS
+#   Variables: WP_URL, SITE_URL, NOINDEX, SFTP_REMOTE_DIR
+name: Aktualizuj stronę
+
+on:
+  workflow_dispatch:
+
+# Jedna aktualizacja naraz. Kolejne kliknięcie czeka w kolejce, nie przerywa trwającej.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Przy błędzie połączenia z WordPressem budowanie się przerywa i nic nie jest wgrywane.
+      - name: Budowanie strony
+        run: npm run build
+        env:
+          WP_URL: ${{ vars.WP_URL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NOINDEX: ${{ vars.NOINDEX }}
+
+      - name: Kontrola wyniku
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          count=$(find dist -name index.html | wc -l)
+          echo "Podstron: $count"
+          test "$count" -ge 10
+
+      - name: Wgranie na serwer
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+        run: |
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq lftp > /dev/null
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # StrictHostKeyChecking=yes: połączenie tylko z serwerem o znanym odcisku klucza.
+          ssh_cmd="ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
+          # "mirror -R" bez --delete: dodaje i nadpisuje, nie usuwa.
+          # cmd:fail-exit: każdy błąd (także brak folderu cms) przerywa wgrywanie.
+          lftp -u "$SFTP_USER," -e "
+            set cmd:fail-exit yes;
+            set sftp:connect-program '$ssh_cmd';
+            set net:max-retries 2;
+            set net:timeout 30;
+            cd '${REMOTE_DIR:-.}';
+            cls -d cms/;
+            mirror -R --parallel=4 --no-perms --verbose=1 dist/ ./;
+            bye
+          " "sftp://$SFTP_HOST"
+
+      - name: Sprzątanie klucza
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

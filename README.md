@@ -58,6 +58,24 @@ skończyła się wgraniem pustej strony.
 
 ## Aktualizacja strony (po zmianach w WP lub w kodzie)
 
+### Automatycznie - przycisk w WordPressie
+
+W panelu WP kliknij **"Aktualizuj stronę"** na górnym pasku albo w kafelku "Aktualizacja
+strony" w Kokpicie. GitHub buduje stronę z aktualnymi treściami i wgrywa ją na serwer
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). Trwa to kilka minut. Stan
+ostatniej aktualizacji widać w Kokpicie, a szczegóły w GitHub -> Actions.
+
+- Budowanie zawsze używa kodu z gałęzi `main`. Zmiany w kodzie trafiają na stronę dopiero
+  po scaleniu ich z `main` i kliknięciu przycisku (albo GitHub -> Actions -> "Aktualizuj
+  stronę" -> **Run workflow**).
+- Automat tylko dodaje i nadpisuje pliki, niczego nie usuwa. Przed wgraniem sprawdza, czy
+  w katalogu docelowym jest `cms`, więc nie wgra strony w złe miejsce. Stare foldery po
+  usuniętych wpisach usuwa się ręcznie (punkt 6 niżej).
+- Gdy WordPress nie odpowiada, budowanie się przerywa i na serwerze nic się nie zmienia.
+- Konfiguracja: "Automat aktualizacji - konfiguracja" niżej.
+
+### Ręcznie przez WinSCP (zapasowo)
+
 > **Nie używaj w WinSCP polecenia "Synchronizuj" z usuwaniem plików.** WordPress leży w
 > `public_html/cms/`, a folderu `cms` nie ma w `dist`, więc synchronizacja oznacza go do
 > usunięcia. Maska wykluczeń okazała się zawodna (sprawdzone w praktyce). Usunięcie `cms`
@@ -89,9 +107,68 @@ skończyła się wgraniem pustej strony.
   [wordpress/mu-plugins/](wordpress/mu-plugins/). Przekierowuje publiczną część WP na stronę
   główną, ukrywa listę użytkowników w API, wyłącza XML-RPC. Po zmianie pliku w repozytorium
   wgraj go ponownie.
+- `public_html/cms/wp-content/mu-plugins/mos-deploy.php` - kopia pliku z
+  [wordpress/mu-plugins/](wordpress/mu-plugins/). Przycisk "Aktualizuj stronę" i kafelek
+  w Kokpicie. Działa tylko, gdy w `wp-config.php` jest `MOS_DEPLOY_TOKEN`.
 - Kopie zapasowe plików i bazy robi hosting codziennie (przywracanie w panelu hostingu).
   Przed większymi zmianami (aktualizacje, zmiana domeny) zrób własną: eksport bazy w phpMyAdmin
   i pobranie `wp-content`.
+
+## Automat aktualizacji - konfiguracja (jednorazowo)
+
+Automat łączy się z serwerem przez SFTP **subkontem** ograniczonym do `public_html`
+(założył je administrator hostingu) i loguje się **kluczem SSH**, nie hasłem.
+
+Repozytorium jest publiczne, więc publiczne są też logi automatu (GitHub -> Actions).
+Sekrety są w logach automatycznie zamaskowane. Konto GitHub właściciela repozytorium musi
+mieć włączone logowanie dwuskładnikowe (2FA), bo sekrety dają dostęp do plików na serwerze.
+
+1. **Klucz SSH.** W PowerShellu, w folderze poza repozytorium (np. `D:\Kopie`):
+   `ssh-keygen -t ed25519 -C "github-actions-mos" -f mos_deploy`. Przy pytaniu o hasło
+   (passphrase) dwa razy Enter - automat nie może go wpisać. Powstaną dwa pliki:
+   `mos_deploy` (prywatny, tajny) i `mos_deploy.pub` (publiczny).
+2. **Klucz publiczny na serwer** dla subkonta, według instrukcji hostingu:
+   https://cyberfolks.pl/pomoc/logowanie-ssh-z-uzyciem-klucza/
+3. **Test w WinSCP:** logowanie subkontem (SFTP, port 22), Zaawansowane -> SSH ->
+   Uwierzytelnianie -> plik klucza prywatnego `mos_deploy` (WinSCP zaproponuje konwersję do
+   `.ppk` - zgódź się). Sprawdź, w jakim katalogu jesteś po zalogowaniu i czy widać folder
+   `cms`. Jeśli widać od razu, `SFTP_REMOTE_DIR` zostaw puste. Jeśli nie, wpisz tam ścieżkę
+   do `public_html` widoczną w WinSCP. Zapisz też odcisk klucza serwera (SHA-256), który
+   WinSCP pokaże przy pierwszym połączeniu.
+4. **Klucz serwera:** `ssh-keyscan HOST` (HOST jak w WinSCP). Skopiuj wszystkie wiersze
+   bez `#`. Kontrola: `ssh-keyscan HOST | ssh-keygen -lf -` musi pokazać ten sam odcisk
+   SHA-256 co WinSCP.
+5. **GitHub -> repozytorium -> Settings -> Secrets and variables -> Actions:**
+
+   | Rodzaj | Nazwa | Wartość |
+   |---|---|---|
+   | Secret | `SFTP_HOST` | adres serwera jak w WinSCP |
+   | Secret | `SFTP_USER` | login subkonta |
+   | Secret | `SFTP_KEY` | cała zawartość pliku `mos_deploy` (z liniami `-----BEGIN` i `-----END`) |
+   | Secret | `SFTP_KNOWN_HOSTS` | wiersze z punktu 4 |
+   | Variable | `WP_URL` | `https://mos.tiu.pl/cms` |
+   | Variable | `SITE_URL` | `https://mos.tiu.pl` |
+   | Variable | `NOINDEX` | `true` |
+   | Variable | `SFTP_REMOTE_DIR` | puste albo ścieżka z punktu 3 |
+
+   Potem usuń `mos_deploy` i `mos_deploy.ppk` z dysku. W razie potrzeby wygenerujesz nowy klucz.
+6. **Pierwsze uruchomienie:** plik automatu musi być w gałęzi `main`. GitHub -> Actions ->
+   "Aktualizuj stronę" -> Run workflow. Po zielonym znaczniku sprawdź stronę.
+7. **Token dla przycisku w WP:** GitHub -> awatar -> Settings -> Developer settings ->
+   Personal access tokens -> **Fine-grained tokens** -> Generate new token. Repository access:
+   **Only select repositories** -> to repozytorium. Permissions -> Repository permissions ->
+   **Actions: Read and write** (nic więcej). Ustaw najdłuższy dostępny termin ważności
+   i **zapisz datę wygaśnięcia w kalendarzu** - po niej przycisk pokaże błąd i trzeba
+   wygenerować nowy token.
+8. W `public_html/cms/wp-config.php`, nad linią `/* That's all, stop editing! */`:
+   `define( 'MOS_DEPLOY_TOKEN', 'token z punktu 7' );`
+   Token nie trafia do repozytorium ani do wiadomości - tylko do tego pliku.
+9. Wgraj [wordpress/mu-plugins/mos-deploy.php](wordpress/mu-plugins/mos-deploy.php) do
+   `public_html/cms/wp-content/mu-plugins/`. W Kokpicie WP pojawi się kafelek
+   "Aktualizacja strony", a na górnym pasku przycisk.
+
+Gdy repozytorium zmieni właściciela lub nazwę: nowe sekrety i zmienne w nowym repozytorium,
+nowy token i w `wp-config.php` dodatkowo `define( 'MOS_DEPLOY_REPO', 'wlasciciel/nazwa' );`.
 
 ## Zmiana domeny na mosrozanystok.pl
 
@@ -100,7 +177,9 @@ skończyła się wgraniem pustej strony.
 3. W bazie WP zamiana `https://mos.tiu.pl/cms` -> `https://mosrozanystok.pl/cms` narzędziem, które
    obsługuje dane serializowane (np. wtyczka Better Search Replace). **Nie** zwykłym `REPLACE` w SQL.
 4. W `wp-config.php`: `WP_HOME` i `WP_SITEURL` na nowy adres.
-5. W `.env`: `WP_URL=https://mosrozanystok.pl/cms`, `SITE_URL=https://mosrozanystok.pl`,
-   `NOINDEX=false`. Następnie build i wgranie strony.
+5. W zmiennych automatu (GitHub -> Settings -> Secrets and variables -> Actions -> Variables):
+   `WP_URL=https://mosrozanystok.pl/cms`, `SITE_URL=https://mosrozanystok.pl`, `NOINDEX=false`.
+   To samo w lokalnym `.env`. Następnie "Aktualizuj stronę". Dane SFTP się nie zmieniają,
+   o ile domena jest podpięta do tego samego konta i katalogu `public_html`.
 6. Przekierowanie 301 z `mos.tiu.pl` na nową domenę (`.htaccess` albo panel hostingu).
 7. W WP: Ustawienia -> Czytanie -> odznacz "Proś wyszukiwarki o nieindeksowanie".
