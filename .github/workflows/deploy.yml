@@ -8,7 +8,8 @@
 # bezpieczny. Stare foldery po usuniętych wpisach usuwa się ręcznie (README, "Aktualizacja strony").
 #
 # Ustawienia (GitHub -> Settings -> Secrets and variables -> Actions), opis w README:
-#   Secrets:   SFTP_HOST, SFTP_USER, SFTP_KEY, SFTP_KNOWN_HOSTS
+#   Secrets:   SFTP_HOST, SFTP_USER, SFTP_KNOWN_HOSTS
+#              oraz SFTP_KEY (logowanie kluczem, zalecane) ALBO SFTP_PASSWORD (logowanie hasłem)
 #   Variables: WP_URL, SITE_URL, NOINDEX, SFTP_REMOTE_DIR
 name: Aktualizuj stronę
 
@@ -58,21 +59,35 @@ jobs:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_KEY: ${{ secrets.SFTP_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
           REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
         run: |
           sudo apt-get update -qq > /dev/null
           sudo apt-get install -y -qq lftp > /dev/null
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # StrictHostKeyChecking=yes: połączenie tylko z serwerem o znanym odcisku klucza.
-          ssh_cmd="ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          ssh_opts="-a -x -o StrictHostKeyChecking=yes"
+          if [ -n "$SFTP_KEY" ]; then
+            # Logowanie kluczem (zalecane). Ma pierwszeństwo, gdy ustawione są oba sekrety.
+            printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh_cmd="ssh $ssh_opts -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes"
+            login=(-u "$SFTP_USER,")
+          elif [ -n "$SFTP_PASSWORD" ]; then
+            # Logowanie hasłem. lftp czyta je ze zmiennej LFTP_PASSWORD, więc nie trafia do wiersza poleceń.
+            export LFTP_PASSWORD="$SFTP_PASSWORD"
+            ssh_cmd="ssh $ssh_opts -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1"
+            login=(--env-password -u "$SFTP_USER")
+          else
+            echo "Brak sekretu SFTP_KEY ani SFTP_PASSWORD." >&2
+            exit 1
+          fi
           # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
           # "mirror -R" bez --delete: dodaje i nadpisuje, nie usuwa.
           # cmd:fail-exit: każdy błąd (także brak folderu cms) przerywa wgrywanie.
-          lftp -u "$SFTP_USER," -e "
+          lftp "${login[@]}" -e "
             set cmd:fail-exit yes;
             set sftp:connect-program '$ssh_cmd';
             set net:max-retries 2;
