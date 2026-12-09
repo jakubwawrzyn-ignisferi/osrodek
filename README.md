@@ -72,6 +72,9 @@ ostatniej aktualizacji widać w Kokpicie, a szczegóły w GitHub -> Actions.
   w katalogu docelowym jest `cms`, więc nie wgra strony w złe miejsce. Stare foldery po
   usuniętych wpisach usuwa się ręcznie (punkt 6 niżej).
 - Gdy WordPress nie odpowiada, budowanie się przerywa i na serwerze nic się nie zmienia.
+- Po wgraniu automat pobiera każdy plik ze strony i porównuje rozmiar ze zbudowanym. Czerwony
+  wynik z błędami "na serwerze ... powinno być ..." oznacza niepełne wgranie - wystarczy
+  uruchomić aktualizację ponownie.
 - Konfiguracja: "Automat aktualizacji - konfiguracja" niżej.
 
 ### Ręcznie przez WinSCP (zapasowo)
