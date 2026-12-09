@@ -117,7 +117,12 @@ ostatniej aktualizacji widać w Kokpicie, a szczegóły w GitHub -> Actions.
 ## Automat aktualizacji - konfiguracja (jednorazowo)
 
 Automat łączy się z serwerem przez SFTP **subkontem** ograniczonym do `public_html`
-(założył je administrator hostingu) i loguje się **kluczem SSH**, nie hasłem.
+(założył je administrator hostingu) i loguje się **kluczem SSH** (zalecane) albo hasłem subkonta.
+
+**Wariant z hasłem** (gdy nie da się dodać klucza na serwerze): pomiń punkty 1-2, w punkcie 3
+zaloguj się w WinSCP hasłem subkonta, a w punkcie 5 zamiast `SFTP_KEY` dodaj sekret
+`SFTP_PASSWORD` z hasłem subkonta. Gdy później klucz trafi na serwer, dodaj `SFTP_KEY` i usuń
+`SFTP_PASSWORD` - przy obu ustawionych automat i tak używa klucza.
 
 Repozytorium jest publiczne, więc publiczne są też logi automatu (GitHub -> Actions).
 Sekrety są w logach automatycznie zamaskowane. Konto GitHub właściciela repozytorium musi
@@ -144,7 +149,8 @@ mieć włączone logowanie dwuskładnikowe (2FA), bo sekrety dają dostęp do pl
    |---|---|---|
    | Secret | `SFTP_HOST` | adres serwera jak w WinSCP |
    | Secret | `SFTP_USER` | login subkonta |
-   | Secret | `SFTP_KEY` | cała zawartość pliku `mos_deploy` (z liniami `-----BEGIN` i `-----END`) |
+   | Secret | `SFTP_KEY` | cała zawartość pliku `mos_deploy` (z liniami `-----BEGIN` i `-----END`) - albo zamiast niego: |
+   | Secret | `SFTP_PASSWORD` | hasło subkonta (tylko w wariancie z hasłem) |
    | Secret | `SFTP_KNOWN_HOSTS` | wiersze z punktu 4 |
    | Variable | `WP_URL` | `https://mos.tiu.pl/cms` |
    | Variable | `SITE_URL` | `https://mos.tiu.pl` |
