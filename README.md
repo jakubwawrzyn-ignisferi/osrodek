@@ -124,6 +124,13 @@ zaloguj się w WinSCP hasłem subkonta, a w punkcie 5 zamiast `SFTP_KEY` dodaj s
 `SFTP_PASSWORD` z hasłem subkonta. Gdy później klucz trafi na serwer, dodaj `SFTP_KEY` i usuń
 `SFTP_PASSWORD` - przy obu ustawionych automat i tak używa klucza.
 
+**Wariant FTPS** (subkonto działa tylko przez FTP - tak jest na mos.tiu.pl): FTP z obowiązkowym
+szyfrowaniem TLS i sprawdzaniem certyfikatu. Pomiń punkty 1-2 i 4. W WinSCP: protokół FTP,
+"Jawne szyfrowanie TLS/SSL", port 21. W punkcie 5 ustaw: `SFTP_HOST` = nazwa serwera z jego
+certyfikatu (na mos.tiu.pl: `revtrzypiec.grand-media.biz`, nie domena strony - inaczej
+sprawdzenie certyfikatu się nie powiedzie), `SFTP_USER`, `SFTP_PASSWORD` oraz zmienną
+`DEPLOY_PROTOCOL` = `ftps`. `SFTP_KEY` i `SFTP_KNOWN_HOSTS` nie są potrzebne.
+
 Repozytorium jest publiczne, więc publiczne są też logi automatu (GitHub -> Actions).
 Sekrety są w logach automatycznie zamaskowane. Konto GitHub właściciela repozytorium musi
 mieć włączone logowanie dwuskładnikowe (2FA), bo sekrety dają dostęp do plików na serwerze.
@@ -156,6 +163,7 @@ mieć włączone logowanie dwuskładnikowe (2FA), bo sekrety dają dostęp do pl
    | Variable | `SITE_URL` | `https://mos.tiu.pl` |
    | Variable | `NOINDEX` | `true` |
    | Variable | `SFTP_REMOTE_DIR` | puste albo ścieżka z punktu 3 |
+   | Variable | `DEPLOY_PROTOCOL` | puste (SFTP) albo `ftps` (wariant FTPS) |
 
    Potem usuń `mos_deploy` i `mos_deploy.ppk` z dysku. W razie potrzeby wygenerujesz nowy klucz.
 6. **Pierwsze uruchomienie:** plik automatu musi być w gałęzi `main`. GitHub -> Actions ->
