@@ -66,40 +66,6 @@ jobs:
           REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           PROTOCOL: ${{ vars.DEPLOY_PROTOCOL }}
         run: |
-          sudo apt-get update -qq > /dev/null
-          sudo apt-get install -y -qq lftp > /dev/null
-          if [ "$PROTOCOL" = "ftps" ]; then
-            # FTP z obowiązkowym szyfrowaniem TLS (logowanie i przesyłane pliki) i sprawdzaniem
-            # certyfikatu. SFTP_HOST musi być nazwą z certyfikatu serwera, nie domeną strony.
-            [ -n "$SFTP_PASSWORD" ] || { echo "Brak sekretu SFTP_PASSWORD." >&2; exit 1; }
-            export LFTP_PASSWORD="$SFTP_PASSWORD"
-            login="--env-password -u '$SFTP_USER'"
-            url="ftp://$SFTP_HOST"
-            conn_settings="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ftp:ssl-protect-list yes; set ssl:verify-certificate yes;"
-          else
-            # SFTP (domyślnie).
-            install -m 700 -d ~/.ssh
-            printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
-            # StrictHostKeyChecking=yes: połączenie tylko z serwerem o znanym odcisku klucza.
-            ssh_opts="-a -x -o StrictHostKeyChecking=yes"
-            if [ -n "$SFTP_KEY" ]; then
-              # Logowanie kluczem (zalecane). Ma pierwszeństwo, gdy ustawione są oba sekrety.
-              printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
-              chmod 600 ~/.ssh/deploy_key
-              ssh_cmd="ssh $ssh_opts -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes"
-              login="-u '$SFTP_USER,'"
-            elif [ -n "$SFTP_PASSWORD" ]; then
-              # Logowanie hasłem. lftp czyta je ze zmiennej LFTP_PASSWORD, więc nie trafia do wiersza poleceń.
-              export LFTP_PASSWORD="$SFTP_PASSWORD"
-              ssh_cmd="ssh $ssh_opts -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1"
-              login="--env-password -u '$SFTP_USER'"
-            else
-              echo "Brak sekretu SFTP_KEY ani SFTP_PASSWORD." >&2
-              exit 1
-            fi
-            url="sftp://$SFTP_HOST"
-            conn_settings="set sftp:connect-program '$ssh_cmd';"
-          fi
           # Czytelny komunikat, gdy serwer w ogóle nie odpowiada (np. blokuje adresy IP GitHuba).
           port=21; [ "$PROTOCOL" = "ftps" ] || port=22
           if ! timeout 15 bash -c "exec 3<>/dev/tcp/$SFTP_HOST/$port"; then
@@ -107,6 +73,67 @@ jobs:
             exit 1
           fi
           echo "Port $port serwera odpowiada."
+
+          if [ "$PROTOCOL" = "ftps" ]; then
+            # FTP z obowiązkowym szyfrowaniem TLS (logowanie i przesyłane pliki) i sprawdzaniem
+            # certyfikatu. SFTP_HOST musi być nazwą z certyfikatu serwera, nie domeną strony.
+            # Wysyła curl, nie lftp: lftp (GnuTLS) ucinał pliki przy FTPS do wielokrotności 16 KB.
+            # curl nadpisuje pliki na miejscu (bez wcześniejszego usuwania) i niczego nie kasuje.
+            [ -n "$SFTP_PASSWORD" ] || { echo "Brak sekretu SFTP_PASSWORD." >&2; exit 1; }
+            # Hasło w pliku .netrc, nie w wierszu poleceń.
+            ( umask 077; printf 'machine %s login %s password %s\n' "$SFTP_HOST" "$SFTP_USER" "$SFTP_PASSWORD" > ~/.netrc-deploy )
+            base="ftp://$SFTP_HOST/${REMOTE_DIR:+$REMOTE_DIR/}"
+            opts=(--ssl-reqd --netrc-file "$HOME/.netrc-deploy" --silent --show-error --connect-timeout 30 --max-time 600)
+            # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
+            # Bez ponawiania: przy złym haśle jedna próba logowania, nie kilka (blokady na serwerze).
+            rc=0; curl "${opts[@]}" --list-only "${base}cms/" > /dev/null || rc=$?
+            if [ "$rc" -eq 67 ]; then
+              echo "::error::Serwer odrzucił login lub hasło (sekrety SFTP_USER, SFTP_PASSWORD)." >&2
+              exit 1
+            elif [ "$rc" -ne 0 ]; then
+              echo "::error::Brak folderu cms w katalogu docelowym albo błąd połączenia (curl $rc) - wgrywanie przerwane." >&2
+              exit 1
+            fi
+            # Przy wysyłaniu ponawianie przerwanych transferów (logowanie już sprawdzone).
+            opts+=(--retry 3 --retry-all-errors --retry-delay 5)
+            # Pliki partiami po 30 na jedno połączenie. --fail-early: pierwszy błąd przerywa.
+            cd dist
+            mapfile -d '' files < <(find . -type f -print0 | sort -z)
+            echo "Plików do wysłania: ${#files[@]}"
+            for ((i = 0; i < ${#files[@]}; i += 30)); do
+              args=()
+              for f in "${files[@]:i:30}"; do
+                f=${f#./}
+                args+=(-T "$f" --url "$base$f")
+              done
+              curl "${opts[@]}" --fail-early --ftp-create-dirs "${args[@]}"
+              echo "Wysłano $(( i + 30 < ${#files[@]} ? i + 30 : ${#files[@]} )) z ${#files[@]}"
+            done
+            exit 0
+          fi
+
+          # SFTP (domyślnie).
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq lftp > /dev/null
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # StrictHostKeyChecking=yes: połączenie tylko z serwerem o znanym odcisku klucza.
+          ssh_opts="-a -x -o StrictHostKeyChecking=yes"
+          if [ -n "$SFTP_KEY" ]; then
+            # Logowanie kluczem (zalecane). Ma pierwszeństwo, gdy ustawione są oba sekrety.
+            printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh_cmd="ssh $ssh_opts -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes"
+            login="-u '$SFTP_USER,'"
+          elif [ -n "$SFTP_PASSWORD" ]; then
+            # Logowanie hasłem. lftp czyta je ze zmiennej LFTP_PASSWORD, więc nie trafia do wiersza poleceń.
+            export LFTP_PASSWORD="$SFTP_PASSWORD"
+            ssh_cmd="ssh $ssh_opts -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1"
+            login="--env-password -u '$SFTP_USER'"
+          else
+            echo "Brak sekretu SFTP_KEY ani SFTP_PASSWORD." >&2
+            exit 1
+          fi
           # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
           # "mirror -R" bez --delete: dodaje i nadpisuje, nie usuwa.
           # cmd:fail-exit: każdy błąd (także brak folderu cms) przerywa wgrywanie.
@@ -114,16 +141,36 @@ jobs:
           # w kilku wierszach lftp wykonuje je przed połączeniem ("cd: Not connected").
           lftp -c "
             set cmd:fail-exit yes;
-            $conn_settings
+            set sftp:connect-program '$ssh_cmd';
             set net:max-retries 2;
             set net:timeout 30;
-            open $login '$url';
+            open $login 'sftp://$SFTP_HOST';
             cd '${REMOTE_DIR:-.}';
             cd cms; cd ..;
             mirror -R --parallel=4 --no-perms --verbose=1 dist/ ./;
             bye
           "
 
-      - name: Sprzątanie klucza
+      # Każdy plik na serwerze (pobrany przez stronę WWW) musi mieć ten sam rozmiar co zbudowany.
+      # Wyłapuje pliki ucięte lub niewgrane. .htaccess nie jest dostępny z WWW, więc jest pomijany.
+      - name: Kontrola po wgraniu
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          cd dist
+          bad=0
+          while IFS= read -r -d '' f; do
+            f=${f#./}
+            local_size=$(stat -c %s "$f")
+            read -r code size < <(curl -s -o /dev/null --retry 2 -w '%{http_code} %{size_download}\n' "${SITE_URL%/}/$f?v=$GITHUB_RUN_ID")
+            if [ "$code" != 200 ] || [ "$size" != "$local_size" ]; then
+              echo "::error::$f: na serwerze HTTP $code, $size B, powinno być $local_size B"
+              bad=$((bad + 1))
+            fi
+          done < <(find . -type f ! -name .htaccess -print0)
+          [ "$bad" -eq 0 ] || { echo "Niezgodnych plików: $bad. Uruchom aktualizację ponownie." >&2; exit 1; }
+          echo "Wszystkie pliki na serwerze zgodne."
+
+      - name: Sprzątanie danych dostępowych
         if: always()
-        run: rm -f ~/.ssh/deploy_key
+        run: rm -f ~/.ssh/deploy_key ~/.netrc-deploy
