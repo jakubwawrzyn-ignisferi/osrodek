@@ -100,12 +100,20 @@ jobs:
             url="sftp://$SFTP_HOST"
             conn_settings="set sftp:connect-program '$ssh_cmd';"
           fi
+          # Czytelny komunikat, gdy serwer w ogóle nie odpowiada (np. blokuje adresy IP GitHuba).
+          port=21; [ "$PROTOCOL" = "ftps" ] || port=22
+          if ! timeout 15 bash -c "exec 3<>/dev/tcp/$SFTP_HOST/$port"; then
+            echo "::error::Serwer nie odpowiada na porcie $port. Najpewniej blokuje połączenia z GitHuba (geo-blokada lub zapora) - potrzebna zgoda administratora hostingu." >&2
+            exit 1
+          fi
+          echo "Port $port serwera odpowiada."
           # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
           # "mirror -R" bez --delete: dodaje i nadpisuje, nie usuwa.
           # cmd:fail-exit: każdy błąd (także brak folderu cms) przerywa wgrywanie.
           lftp "${login[@]}" -e "
             set cmd:fail-exit yes;
             $conn_settings
+            debug 3;
             set net:max-retries 2;
             set net:timeout 30;
             cd '${REMOTE_DIR:-.}';
