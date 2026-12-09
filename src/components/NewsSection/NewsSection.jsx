@@ -27,7 +27,7 @@ export default function NewsSection({ posts = [], title = null, showAllLink = tr
 
       <div className={styles.grid}>
         {posts.map((post) => (
-          <NewsCard key={post.id} post={post} />
+          <NewsCard key={post.id} post={post} headingLevel={title ? 3 : 2} />
         ))}
       </div>
     </section>

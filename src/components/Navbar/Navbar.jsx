@@ -3,7 +3,7 @@
 // Na wąskich ekranach menu chowa się pod przyciskiem "Menu". Komponent jest "ożywiany"
 // w przeglądarce tylko na małych ekranach (client:media w Layout.astro), więc na komputerze
 // nie pobiera żadnego JavaScriptu.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, GraduationCap, Menu, Phone, Users, X } from 'lucide-react';
 import { organization } from '../../data/site.js';
 import styles from './Navbar.module.css';
@@ -24,6 +24,16 @@ function isActive(href, currentPath) {
 
 export default function Navbar({ currentPath = '/' }) {
   const [open, setOpen] = useState(false);
+
+  // Otwarte menu zamyka też klawisz Escape.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <header className={styles.header}>
