@@ -14,6 +14,42 @@ Strona Salezjańskiego Domu Młodzieżowego w Różanymstoku.
 
 `mos.tiu.pl` to adres tymczasowy. Docelowa domena: `mosrozanystok.pl` (patrz "Zmiana domeny").
 
+## Dla redaktorów - jak opublikować zmiany na stronie
+
+1. Zaloguj się do panelu WordPressa: https://mos.tiu.pl/cms/wp-admin
+2. Zmień tekst, dodaj wpis albo zdjęcie i **opublikuj** (albo zaktualizuj) wpis lub stronę.
+3. Kliknij **"Aktualizuj stronę"** na górnym czarnym pasku albo w kafelku "Aktualizacja strony"
+   w Kokpicie.
+4. Po około 5-6 minutach zmiana jest widoczna na stronie.
+
+**Dlaczego trzeba klikać przycisk?** Strona nie jest wyświetlana na żywo z WordPressa. To gotowe,
+zapisane strony - coś w rodzaju "zdjęcia" treści z WordPressa z chwili ostatniej aktualizacji.
+Dzięki temu jest szybka i bezpieczna, ale każda zmiana wymaga nowego "zdjęcia". Przycisk robi je
+w trzech krokach: pobiera treści i buduje stronę od nowa, wysyła ją na serwer, a na koniec
+sprawdza, czy każdy plik dotarł w całości.
+
+Warto wiedzieć:
+
+- **Sama zmiana w WordPressie niczego nie zmienia na stronie** - dopiero kliknięcie przycisku.
+  Można zrobić kilka zmian i kliknąć raz na końcu.
+- **Na stronę trafiają tylko opublikowane treści.** Szkic się nie pojawi. Wpis zaplanowany na
+  później pojawi się dopiero przy pierwszej aktualizacji po dacie publikacji - strona sama się
+  nie odświeża.
+- **Nowe zdjęcie** we wpisie też wymaga kliknięcia przycisku, żeby pojawiło się na stronie.
+- **Stan aktualizacji** widać w kafelku "Aktualizacja strony" w Kokpicie: trwa, udała się albo
+  błąd. Przy błędzie zwykle wystarczy kliknąć jeszcze raz. Jeśli błąd się powtarza, zgłoś to
+  osobie, która opiekuje się stroną.
+- **Wielokrotne klikanie niczego nie psuje** - kolejna aktualizacja czeka, aż skończy się
+  poprzednia.
+- **Usunięty wpis albo zmieniony adres strony:** zniknie z list i menu, ale stara podstrona nadal
+  będzie dostępna pod starym adresem. Zgłoś to osobie, która opiekuje się stroną - usuwa się ją
+  ręcznie na serwerze (punkt 6 w "Ręcznie przez WinSCP").
+- **Nie widzisz zmiany?** Sprawdź w Kokpicie, czy aktualizacja się zakończyła, a potem odśwież
+  stronę klawiszami **Ctrl+F5** albo otwórz ją w oknie prywatnym (przeglądarka mogła pokazać
+  starą wersję z pamięci).
+- Przycisk aktualizuje **treści**. Zmiany wyglądu i układu strony (kod) wprowadza osoba, która
+  opiekuje się stroną.
+
 ## Ważne zasady
 
 - **Zdjęcia i pliki nie są kopiowane do strony.** Strona wyświetla je bezpośrednio z
