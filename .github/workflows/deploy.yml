@@ -73,7 +73,7 @@ jobs:
             # certyfikatu. SFTP_HOST musi być nazwą z certyfikatu serwera, nie domeną strony.
             [ -n "$SFTP_PASSWORD" ] || { echo "Brak sekretu SFTP_PASSWORD." >&2; exit 1; }
             export LFTP_PASSWORD="$SFTP_PASSWORD"
-            login=(--env-password -u "$SFTP_USER")
+            login="--env-password -u '$SFTP_USER'"
             url="ftp://$SFTP_HOST"
             conn_settings="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ftp:ssl-protect-list yes; set ssl:verify-certificate yes;"
           else
@@ -87,12 +87,12 @@ jobs:
               printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
               chmod 600 ~/.ssh/deploy_key
               ssh_cmd="ssh $ssh_opts -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes"
-              login=(-u "$SFTP_USER,")
+              login="-u '$SFTP_USER,'"
             elif [ -n "$SFTP_PASSWORD" ]; then
               # Logowanie hasłem. lftp czyta je ze zmiennej LFTP_PASSWORD, więc nie trafia do wiersza poleceń.
               export LFTP_PASSWORD="$SFTP_PASSWORD"
               ssh_cmd="ssh $ssh_opts -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1"
-              login=(--env-password -u "$SFTP_USER")
+              login="--env-password -u '$SFTP_USER'"
             else
               echo "Brak sekretu SFTP_KEY ani SFTP_PASSWORD." >&2
               exit 1
@@ -110,17 +110,19 @@ jobs:
           # Zabezpieczenie: wgrywamy tylko do katalogu, w którym jest folder cms (czyli public_html).
           # "mirror -R" bez --delete: dodaje i nadpisuje, nie usuwa.
           # cmd:fail-exit: każdy błąd (także brak folderu cms) przerywa wgrywanie.
-          lftp "${login[@]}" -e "
+          # Połączenie przez "open" wewnątrz -c: przy "lftp -e '...' adres" z poleceniami
+          # w kilku wierszach lftp wykonuje je przed połączeniem ("cd: Not connected").
+          lftp -c "
             set cmd:fail-exit yes;
             $conn_settings
-            debug 3;
             set net:max-retries 2;
             set net:timeout 30;
+            open $login '$url';
             cd '${REMOTE_DIR:-.}';
-            cls -d cms/;
+            cd cms; cd ..;
             mirror -R --parallel=4 --no-perms --verbose=1 dist/ ./;
             bye
-          " "$url"
+          "
 
       - name: Sprzątanie klucza
         if: always()
