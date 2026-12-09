@@ -6,8 +6,10 @@ import React from 'react';
 import { ChevronRight, Newspaper } from 'lucide-react';
 import styles from './NewsCard.module.css';
 
-export default function NewsCard({ post }) {
+// headingLevel: 3 pod sekcją z własnym nagłówkiem h2 (strona główna), 2 bezpośrednio pod h1 strony.
+export default function NewsCard({ post, headingLevel = 3 }) {
   const { slug, title, excerpt, date, dateLabel, cardImage } = post;
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
     <article className={styles.card}>
@@ -29,11 +31,11 @@ export default function NewsCard({ post }) {
           <time dateTime={date} className={styles.date}>
             {dateLabel}
           </time>
-          <h3 className={styles.title}>
+          <Heading className={styles.title}>
             <a href={`/aktualnosci/${slug}/`} className={styles.link}>
               {title}
             </a>
-          </h3>
+          </Heading>
           {excerpt && <p className={styles.excerpt}>{excerpt}</p>}
         </div>
         <span className={styles.chevron} aria-hidden="true">

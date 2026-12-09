@@ -32,6 +32,9 @@ Warto wiedzieć:
 
 - **Sama zmiana w WordPressie niczego nie zmienia na stronie** - dopiero kliknięcie przycisku.
   Można zrobić kilka zmian i kliknąć raz na końcu.
+- **Przycisk "Podgląd" w WordPressie nie pokazuje strony** - publiczna część WordPressa jest
+  wyłączona i przekierowuje na stronę główną. Wygląd wpisu widać dopiero po publikacji
+  i aktualizacji strony.
 - **Na stronę trafiają tylko opublikowane treści.** Szkic się nie pojawi. Wpis zaplanowany na
   później pojawi się dopiero przy pierwszej aktualizacji po dacie publikacji - strona sama się
   nie odświeża.

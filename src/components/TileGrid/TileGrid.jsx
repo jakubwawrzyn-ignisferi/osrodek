@@ -1,5 +1,5 @@
 // src/components/TileGrid/TileGrid.jsx
-// Siatka kafelków ze zdjęciami (podstrony sekcji, Dokumenty, System pracy).
+// Siatka kafelków ze zdjęciami (podstrony sekcji, Dokumenty).
 // Niepełny ostatni rząd jest wyśrodkowany, jak w projekcie.
 // tiles: [{ href, label, icon, color, image }]
 // maxColumns: najwięcej kafelków w rzędzie (domyślnie 5)

@@ -9,7 +9,7 @@ export const about = {
 
   forWhomTitle: 'Dla kogo jest ten ośrodek?',
   forWhom: [
-    'dla uczniów klas 6-8 szkoły podstawowej,',
+    'dla uczniów klas VI-VIII szkoły podstawowej,',
     'dla młodzieży szkoły zawodowej,',
     'mających problemy z nauką i regularnym uczęszczaniem do szkoły,',
     'doświadczających trudności w relacjach z rówieśnikami i rodziną,',
@@ -57,13 +57,13 @@ export const about = {
     {
       icon: 'HandHeart',
       title: 'Wolontariat',
-      text: ['Uwrażliwia na trudności z jakimi borykają się ludzie wokół nas i daje wdzięczność za to, co posiadamy.'],
+      text: ['Uwrażliwia na trudności, z jakimi borykają się ludzie wokół nas, i uczy wdzięczności za to, co mamy.'],
     },
     {
       icon: 'Brain',
       title: 'Biofeedback',
       text: [
-        'Pozwala uzyskać większą kontrolę nad pracą mózgu dzięki czemu można lepiej radzić sobie z rozkojarzeniem, czy stanami lękowymi.',
+        'Pozwala uzyskać większą kontrolę nad pracą mózgu, dzięki czemu można lepiej radzić sobie z rozkojarzeniem czy stanami lękowymi.',
       ],
     },
   ],
@@ -89,34 +89,34 @@ export const about = {
     {
       icon: 'Mountain',
       title: 'Survival',
-      text: 'Przełamuje własne ograniczenia, zwiększa pewność siebie i odporność psychiczną. Daje możliwość przeżycia prawdziwej przygody.',
+      text: 'Pomaga przełamywać własne ograniczenia, zwiększa pewność siebie i odporność psychiczną. Daje możliwość przeżycia prawdziwej przygody.',
     },
     { icon: 'ChefHat', title: 'Grupa kulinarna', text: '' },
   ],
 
   facilitiesTitle: 'Posiadamy:',
-  facilities: ['własną stadninę koni', 'boiska + siłownię', 'salę gimnastyczną', 'stawy rybne', 'aulę widowiskowo-teatralną'],
+  facilities: ['własną stadninę koni', 'boiska i siłownię', 'salę gimnastyczną', 'stawy rybne', 'aulę widowiskowo-teatralną'],
 };
 
 // --- Rekrutacja: "Jak zostać przyjętym do ośrodka?" ---
 export const admission = {
   title: 'Jak zostać przyjętym do ośrodka?',
-  text: 'Przyjęcie do ośrodka jest na wniosek i prośbę rodziców. Potrzebne jest:',
+  text: 'Przyjęcie do ośrodka jest na wniosek i prośbę rodziców. Potrzebne są:',
   steps: [
     {
       icon: 'FileText',
       title: 'Podanie',
-      text: 'Podanie o przyjęcie z podpisem obojga rodziców (opiekunów prawnych),',
+      text: 'Podanie o przyjęcie z podpisem obojga rodziców (opiekunów prawnych).',
     },
     {
       icon: 'ClipboardList',
       title: 'Orzeczenie',
-      text: 'Orzeczenie o potrzebie kształcenia specjalnego z uwagi na zagrożenie niedostosowaniem społecznym. Wydaje je na wniosek rodziców Poradnia Psychologiczno-Pedagogiczna,',
+      text: 'Orzeczenie o potrzebie kształcenia specjalnego z uwagi na zagrożenie niedostosowaniem społecznym. Wydaje je na wniosek rodziców Poradnia Psychologiczno-Pedagogiczna.',
     },
     {
       icon: 'MessagesSquare',
       title: 'Rozmowa kwalifikacyjna',
-      text: 'Umówienie się rodziców wraz z kandydatem na rozmowę kwalifikacyjną,',
+      text: 'Umówienie się rodziców wraz z kandydatem na rozmowę kwalifikacyjną.',
     },
     {
       icon: 'FolderOpen',

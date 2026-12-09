@@ -24,7 +24,7 @@ export const home = {
       // Strona WP "szkola-podstawowa" (jeśli istnieje) = link w tytule połowy
       slug: 'szkola-podstawowa',
       theme: 'green',
-      eyebrow: 'Klasy VI–VIII',
+      eyebrow: 'Klasy VI-VIII',
       title: 'Szkoła podstawowa',
       lead: ['Nauka', 'Rozwój', 'Pasje', 'Wsparcie'],
       social: { facebook: '', youtube: '', tiktok: '' },
@@ -73,7 +73,7 @@ export const home = {
       theme: 'warm',
       eyebrow: 'Szkoła branżowa I stopnia',
       title: 'Szkoła zawodowa',
-      lead: ['Praktyczne umiejętności', 'lepszy start w przyszłość'],
+      lead: ['Praktyczne umiejętności', 'Lepszy start w przyszłość'],
       social: { facebook: '', youtube: '', tiktok: '' },
       tiles: [
         { slug: 'kucharz', label: 'Kucharz', icon: 'ChefHat', color: 'brown' },
@@ -154,7 +154,8 @@ export const sections = [
       { slug: 'stadnina-koni', label: 'Stadnina koni', icon: 'ChessKnight', color: 'green' },
       { slug: 'zespol-boisk', label: 'Zespół boisk', icon: 'Goal', color: 'brown' },
       { slug: 'sala-gimnastyczna', label: 'Sala gimnastyczna', icon: 'Dumbbell', color: 'green' },
-      { slug: 'ogrod', label: 'Ogród', icon: 'Sprout', color: 'brown' },
+      // Ogród - ukryty do czasu, aż w WP powstanie strona "ogrod" ze zdjęciem:
+      // { slug: 'ogrod', label: 'Ogród', icon: 'Sprout', color: 'brown' },
       { slug: 'stawy-rybne', label: 'Stawy rybne', icon: 'Fish', color: 'brown' },
       { slug: 'altana-z-grillem', label: 'Altana z grillem', icon: 'Flame', color: 'green' },
       { slug: 'kajaki', label: 'Kajaki', icon: 'Kayak', color: 'brown' },

@@ -63,7 +63,11 @@ function mos_deploy_last_run( $fresh = false ) {
 	$response = mos_deploy_api( 'GET', '/runs?per_page=1' );
 	$code     = wp_remote_retrieve_response_code( $response );
 	if ( is_wp_error( $response ) || 200 !== $code ) {
-		return array( 'error' => is_wp_error( $response ) ? 0 : $code );
+		// Błąd też zapamiętujemy (na minutę): gdy GitHub nie odpowiada, Kokpit nie czeka
+		// przy każdym odświeżeniu na koniec limitu czasu połączenia.
+		$error = array( 'error' => is_wp_error( $response ) ? 0 : $code );
+		set_transient( 'mos_deploy_last_run', $error, MINUTE_IN_SECONDS );
+		return $error;
 	}
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
 	$run  = $data['workflow_runs'][0] ?? null;

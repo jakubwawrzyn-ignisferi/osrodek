@@ -10,6 +10,7 @@ import styles from './Footer.module.css';
 const otherLinks = [
   { label: 'Dokumenty', href: '/dokumenty/' },
   { label: 'O nas', href: '/o-nas/' },
+  { label: 'Rekrutacja', href: '/rekrutacja/' },
   { label: 'Aktualności', href: '/aktualnosci/' },
   { label: 'Galeria', href: '/galeria/' },
   { label: 'Kontakt', href: '/kontakt/' },

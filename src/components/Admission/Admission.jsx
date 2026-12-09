@@ -1,5 +1,5 @@
 // src/components/Admission/Admission.jsx
-// Strona "Rekrutacja": trzy kroki przyjęcia i kontakt (zielony blok ze wschodzącym słońcem).
+// Strona "Rekrutacja": kroki przyjęcia i kontakt (zielony blok ze wschodzącym słońcem).
 import React from 'react';
 import { Mail, Phone } from 'lucide-react';
 import Icon from '../Icon/Icon.jsx';
