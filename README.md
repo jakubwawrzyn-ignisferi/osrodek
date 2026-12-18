@@ -230,8 +230,10 @@ nowy token i w `wp-config.php` dodatkowo `define( 'MOS_DEPLOY_REPO', 'wlasciciel
 
 1. Administrator podpina domenę i certyfikat SSL.
 2. Kopia zapasowa bazy i `wp-content`.
-3. W bazie WP zamiana `https://mos.tiu.pl/cms` -> `https://mosrozanystok.pl/cms` narzędziem, które
-   obsługuje dane serializowane (np. wtyczka Better Search Replace). **Nie** zwykłym `REPLACE` w SQL.
+3. W bazie WP zamiana `https://mos.tiu.pl` -> `https://mosrozanystok.pl` (cały adres, nie tylko `/cms`,
+   bo w treściach są też linki do samej strony) narzędziem, które obsługuje dane serializowane
+   (np. wtyczka Better Search Replace, najpierw z "dry run", bez zaznaczania "Zastąp identyfikatory GUID").
+   **Nie** zwykłym `REPLACE` w SQL.
 4. W `wp-config.php`: `WP_HOME` i `WP_SITEURL` na nowy adres.
 5. W zmiennych automatu (GitHub -> Settings -> Secrets and variables -> Actions -> Variables):
    `WP_URL=https://mosrozanystok.pl/cms`, `SITE_URL=https://mosrozanystok.pl`, `NOINDEX=false`.
