@@ -12,6 +12,17 @@ ErrorDocument 404 /404.html
 # Bez listy plików w katalogach, które nie mają index.html (dotyczy też /cms).
 Options -Indexes
 
+# Jedna domena: stara testowa mos.tiu.pl i wersja z www -> https://mosrozanystok.pl
+# (ten sam adres podstrony). Zostawić na stałe, dopóki mos.tiu.pl jest podpięta: ktoś mógł
+# zapisać albo udostępnić stary link. Nie obejmuje /cms - tam działa własny plik .htaccess
+# WordPressa, a WordPress sam przekierowuje panel na adres z wp-config.php.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?mos\.tiu\.pl$ [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.mosrozanystok\.pl$ [NC]
+  RewriteRule ^(.*)$ https://mosrozanystok.pl/$1 [R=301,L]
+</IfModule>
+
 # Stare (angielskie) adresy podstron -> nowe polskie. Zostawić na stałe: ktoś mógł zapisać
 # albo udostępnić stary link.
 <IfModule mod_alias.c>
