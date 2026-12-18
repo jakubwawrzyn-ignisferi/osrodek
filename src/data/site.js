@@ -27,8 +27,8 @@ export const units = [
     ],
     email: 'mos@rozanystok-salezjanie.pl',
     website: 'www.rozanystok-salezjanie.pl',
-    facebook:
-      'https://www.facebook.com/pages/category/Education/M%C5%82odzie%C5%BCowy-O%C5%9Brodek-Socjoterapii-im-%C5%9Aw-J%C3%B3zefa-w-R%C3%B3%C5%BCanymstoku-1088196101248804/',
+    // Ten sam profil co ikonka szkoły zawodowej (sections.js)
+    facebook: 'https://www.facebook.com/grupaUsamodzielnienia',
   },
   {
     short: 'MOW',
@@ -42,8 +42,8 @@ export const units = [
       { label: 'Grupa IV', number: '728 887 574' },
     ],
     email: 'sow@rozanystok-salezjanie.pl',
-    facebook:
-      'https://www.facebook.com/pages/category/Elementary-School/Salezja%C5%84ski-O%C5%9Brodek-Wychowawczy-w-R%C3%B3%C5%BCanymstoku-171404902912329',
+    // Ten sam profil co ikonka szkoły podstawowej (sections.js)
+    facebook: 'https://www.facebook.com/profile.php?id=100057403661616',
   },
 ];
 

@@ -27,7 +27,7 @@ export const home = {
       eyebrow: 'Klasy VI-VIII',
       title: 'Szkoła podstawowa',
       lead: ['Nauka', 'Rozwój', 'Pasje', 'Wsparcie'],
-      social: { facebook: '', youtube: '', tiktok: '' },
+      social: { facebook: 'https://www.facebook.com/profile.php?id=100057403661616', youtube: '', tiktok: '' },
       tiles: [
         { slug: 'nasz-dom', label: 'Nasz dom', icon: 'House', color: 'green' },
         {
@@ -74,7 +74,7 @@ export const home = {
       eyebrow: 'Szkoła branżowa I stopnia',
       title: 'Szkoła zawodowa',
       lead: ['Praktyczne umiejętności', 'Lepszy start w przyszłość'],
-      social: { facebook: '', youtube: '', tiktok: '' },
+      social: { facebook: 'https://www.facebook.com/grupaUsamodzielnienia', youtube: '', tiktok: '' },
       tiles: [
         { slug: 'kucharz', label: 'Kucharz', icon: 'ChefHat', color: 'brown' },
         { slug: 'stolarz', label: 'Stolarz', icon: 'Hammer', color: 'brown' },
